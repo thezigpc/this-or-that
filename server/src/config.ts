@@ -22,3 +22,7 @@ export const MAX_PLAYERS_PER_ROOM = num("MAX_PLAYERS_PER_ROOM", 150);
 export const MAX_TABLES_PER_ROOM = num("MAX_TABLES_PER_ROOM", 6);
 /** After the last vote of everyone connected, wait this long before revealing. */
 export const ALL_VOTED_GRACE_MS = num("ALL_VOTED_GRACE_MS", 800);
+/** How often "Stop at closing" checks the venue's business hours. */
+export const HOURS_CHECK_MS = num("HOURS_CHECK_MS", 30_000);
+/** How long the venue context (theme, hours) is cached; the SDK's default. */
+export const VENUE_TTL_MS = num("VENUE_TTL_MS", 30_000);

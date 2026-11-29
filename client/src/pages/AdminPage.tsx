@@ -332,10 +332,12 @@ function Dashboard({ token, onSignOut, onExpired }: { token: string; onSignOut: 
           }}
         >
           <span>Close rooms idle for</span>
-          <input className="num" inputMode="numeric" maxLength={5} value={idle} onChange={(e) => setIdle(e.target.value.replace(/D/g, ""))} aria-label="Minutes" /> minutes
+          <input className="num" inputMode="numeric" maxLength={5} value={idle} onChange={(e) => setIdle(e.target.value.replace(/\D/g, ""))} aria-label="Minutes" /> minutes
           <button className="btn btn-ghost">Save</button>
         </form>
       </section>
+
+      <ClosingPanel data={data} token={token} run={run} />
 
       <PacksPanel data={data} token={token} run={run} />
       <MediaPanel data={data} token={token} run={run} />
@@ -348,6 +350,46 @@ function Dashboard({ token, onSignOut, onExpired }: { token: string; onSignOut: 
 }
 
 type Run = (fn: () => Promise<string | void>) => Promise<void>;
+
+/** "Stop at closing": the venue's business hours on a Bar Games box (SDK 0.24.0). */
+function ClosingPanel({ data, token, run }: { data: AdminOverview; token: string; run: Run }) {
+  const s = data.settings;
+  const [grace, setGrace] = useState(String(s.closingGraceMinutes));
+  const save = (patch: Partial<AdminOverview["settings"]>, msg = "Saved.") =>
+    run(async () => {
+      await api("/settings", token, { method: "PUT", body: patch });
+      return msg;
+    });
+  return (
+    <section className="panel settings">
+      <h2>Closing time</h2>
+      <label className="row check">
+        <input type="checkbox" checked={s.stopAtClosing} onChange={(e) => void save({ stopAtClosing: e.target.checked })} />
+        <span>
+          Stop at closing
+          <small className="muted">
+            After the venue&apos;s closing time, Next goes to the final results and new games are refused (&quot;The venue is closed&quot;). Uses the
+            business hours set on the Bar Games box; without them nothing changes.
+          </small>
+        </span>
+      </label>
+      {s.stopAtClosing && (
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save({ closingGraceMinutes: Number(grace || 0) });
+          }}
+        >
+          <span>Keep going for</span>
+          <input className="num" inputMode="numeric" maxLength={3} value={grace} onChange={(e) => setGrace(e.target.value.replace(/\D/g, ""))} aria-label="Minutes after closing" />{" "}
+          minutes after closing
+          <button className="btn btn-ghost">Save</button>
+        </form>
+      )}
+    </section>
+  );
+}
 
 function PacksPanel({ data, token, run }: { data: AdminOverview; token: string; run: Run }) {
   const [name, setName] = useState("");

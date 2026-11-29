@@ -29,6 +29,7 @@ import { HostSeats, cryptoRand, log, newId, newToken, safeTimeout, type CloseCau
 import { bg } from "../bargames.js";
 import { ALL_VOTED_GRACE_MS, MAX_PLAYERS_PER_ROOM, MAX_TABLES_PER_ROOM } from "../config.js";
 import { hasPack, imageType, listPacks, packQuestions } from "../content.js";
+import { venueClosed } from "../hours.js";
 import { GameError } from "./errors.js";
 
 export interface Member {
@@ -400,6 +401,8 @@ export class Room implements KitRoom {
   /** Start a game (from the lobby) or a new one (from the end screen): scores reset. */
   start(): void {
     if (this.phase !== "lobby" && this.phase !== "over") throw new GameError("WRONG_PHASE");
+    // "Stop at closing": no new game once the venue has closed.
+    if (venueClosed()) throw new GameError("VENUE_CLOSED");
     this.touch();
     this.clearTimers();
     this.round = 0;
@@ -430,6 +433,8 @@ export class Room implements KitRoom {
   private askNext(): void {
     this.clearTimers();
     this.nextAt = undefined;
+    // "Stop at closing": past closing time, the next question is the final results.
+    if (this.round > 0 && venueClosed()) return this.finish();
     const limitReached = this.settings.rounds > 0 && this.round >= this.settings.rounds;
     const q = limitReached ? undefined : (this.queue.shift() ?? this.deck.shift());
     if (!q) {
@@ -689,6 +694,7 @@ export class Room implements KitRoom {
         streak: m.streak,
         bestStreak: m.bestStreak,
       },
+      venueClosed: venueClosed() || undefined,
       serverTime: Date.now(),
     };
   }

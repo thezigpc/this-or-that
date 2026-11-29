@@ -46,7 +46,8 @@ function GamePanel({ view, skew, act }: { view: RoomView; skew: number; act: Act
           <p className="muted">
             {view.players.length === 1 ? "1 player" : `${view.players.length} players`} in. {view.remaining + view.queued} questions ready.
           </p>
-          <button className="btn btn-primary btn-big" onClick={() => act("start")}>
+          {view.venueClosed && <p className="warning">The venue is closed: no new games tonight.</p>}
+          <button className="btn btn-primary btn-big" disabled={view.venueClosed} onClick={() => act("start")}>
             Start
           </button>
         </>
@@ -82,7 +83,7 @@ function GamePanel({ view, skew, act }: { view: RoomView; skew: number; act: Act
           {view.nextAt && <p className="muted small center">Next question in {secondsLeft(view.nextAt, skew, now)}…</p>}
           <div className="btn-row">
             <button className="btn btn-primary btn-big" onClick={() => act("next")}>
-              {s.rounds > 0 && view.round >= s.rounds ? "Finish" : "Next question"}
+              {view.venueClosed || (s.rounds > 0 && view.round >= s.rounds) ? "Finish" : "Next question"}
             </button>
             <button className="btn btn-ghost" onClick={() => act("endGame")}>
               End game
@@ -93,12 +94,16 @@ function GamePanel({ view, skew, act }: { view: RoomView; skew: number; act: Act
       {view.phase === "over" && (
         <>
           <h2>Game over</h2>
-          <p className="muted">{view.history.length} questions.</p>
+          <p className="muted">{view.history.length === 1 ? "1 question." : `${view.history.length} questions.`}</p>
           <Outcome view={view} />
           {s.scoring && <Scoreboard players={view.players} scoring streaks={s.streaks} limit={10} />}
-          <button className="btn btn-primary btn-big" onClick={() => act("start")}>
-            Play again
-          </button>
+          {view.venueClosed ? (
+            <p className="warning">The venue is closed: no new games tonight.</p>
+          ) : (
+            <button className="btn btn-primary btn-big" onClick={() => act("start")}>
+              Play again
+            </button>
+          )}
         </>
       )}
       {(view.phase === "question" || view.phase === "reveal") && (

@@ -21,6 +21,9 @@ don't edit it):
 - `server/src/content.ts`: the venue's packs (`DATA_DIR/packs`) and pictures
   (`DATA_DIR/media`, png/jpeg/gif/webp by magic bytes, never SVG). Live-question pictures
   stay in memory per room (`/media/room/<code>/<id>`).
+- `server/src/hours.ts`: "Stop at closing" (admin setting, off by default): `venueClosed()`
+  from the box's business hours; `Room.start()` refuses and `askNext()` finishes while it's true.
+  Unknown hours: never closed.
 - `server/src/bargames.ts`: the single SDK connection (kit `wireBarGames`, `HostSeats`).
 - `server/src/admin/`: kit admin auth; uploads have their own router (`/api/admin/upload`)
   because the kit's JSON parser stops at 16 KB.

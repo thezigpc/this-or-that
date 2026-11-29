@@ -15,6 +15,8 @@ how the room split, with a playful reveal. About five minutes, no scores needed.
 - **TV:** the question, both sides, a live split bar, the reveal, the join QR and short link.
 - **Host:** start, next question, reveal now, skip, end game; the voting time, questions per
   game, scoring, streaks, "next by itself", and which packs. Co-hosts can help run it.
+- **Closing time** (on a Bar Games box with business hours, an admin setting): after closing,
+  Next goes to the final results and new games are refused.
 
 It runs on its own, or on a [Bar Games](https://github.com/thezigpc/venueplay) venue box
 (see [BARGAMES.md](BARGAMES.md)).

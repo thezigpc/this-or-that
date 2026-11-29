@@ -148,6 +148,8 @@ export interface RoomView {
     streak: number;
     bestStreak: number;
   };
+  /** The venue is past closing time and the admin chose "Stop at closing": no new games. */
+  venueClosed?: boolean;
   serverTime: number;
 }
 
@@ -184,16 +186,25 @@ export const ERRORS = {
   NO_QUESTIONS: "There are no questions left. Pick more packs or type your own.",
   BAD_QUESTION: "Give both sides a name (up to 60 characters).",
   BAD_IMAGE: "That picture couldn't be used. Try a JPEG or PNG under 600 KB.",
+  VENUE_CLOSED: "The venue is closed.",
 } as const;
 
 export const ADMIN_SETTINGS_LIMITS = {
   roomIdleMinutes: { min: 5, max: 7 * 24 * 60 },
+  closingGraceMinutes: { min: 0, max: 240 },
 } as const;
 
 export interface AdminSettings {
   roomIdleMinutes: number;
   /** Defaults for new rooms. */
   roomDefaults: RoomSettings;
+  /**
+   * On a Bar Games box with business hours: after closing time (plus closingGraceMinutes),
+   * Next goes to the final results and new games are refused. Off by default; does nothing
+   * when the hours aren't known (not on a box, or not set).
+   */
+  stopAtClosing: boolean;
+  closingGraceMinutes: number;
 }
 
 export interface AdminRoomSummary {

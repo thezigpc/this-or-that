@@ -139,6 +139,8 @@ export async function fakeCore(token) {
   const results = [];
   const passwordChecks = [];
   const waiters = [];
+  /** Extra venue fields (business hours: hours, timezone, hoursSupported). */
+  let venueExtra = {};
   const srv = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d));
@@ -165,7 +167,7 @@ export async function fakeCore(token) {
       }
       if (req.url === "/internal/venue") {
         const theme = { colors: { background: "#0b2a2a", surface: "#12403f", text: "#f2fffd", primary: "#ff4fa3", accent: "#ffd23f" } };
-        return json({ protocol: 1, venue: { name: "Test Bar", theme }, game: { id: "thisorthat", displayName: "This or That at Test Bar", theme }, standalone: false, generatedAt: new Date().toISOString() });
+        return json({ protocol: 1, venue: { name: "Test Bar", theme, ...venueExtra }, game: { id: "thisorthat", displayName: "This or That at Test Bar", theme }, standalone: false, generatedAt: new Date().toISOString() });
       }
       res.writeHead(404).end();
     });
@@ -189,6 +191,9 @@ export async function fakeCore(token) {
           reject(new Error(`timed out waiting for ${label}; events: ${events.map((e) => e.type).join(",")}`));
         }, ms);
       });
+    },
+    setVenue(extra) {
+      venueExtra = extra;
     },
     close: () => new Promise((r) => srv.close(r)),
   };

@@ -12,6 +12,7 @@ import { adminAuth, adminRouter, uploadRouter } from "./admin/routes.js";
 import { initAdminSettings } from "./admin/settings.js";
 import { registerSocketHandlers, type IO } from "./socket/index.js";
 import { bg, displayName, registerBarGames } from "./bargames.js";
+import { watchHours } from "./hours.js";
 
 await initContent();
 await initAdminSettings();
@@ -36,6 +37,10 @@ const rooms = createRooms({
 // catch-all, which would otherwise swallow those paths.
 app.use(bg.middleware());
 registerBarGames(rooms);
+// "Stop at closing" (admin setting, business hours on a box): tell every room when it flips.
+watchHours(() => {
+  for (const room of rooms.all()) room.broadcast();
+});
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true, rooms: rooms.size });

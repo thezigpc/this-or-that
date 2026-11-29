@@ -7,12 +7,14 @@ import { wireBarGames } from "@bargames/gamekit/bargames";
 import { createBarGames, type CommandResult } from "@bargames/sdk/server";
 import type { IncomingMessage } from "node:http";
 import { DEFAULT_GAME_NAME } from "@thisorthat/shared";
+import { VENUE_TTL_MS } from "./config.js";
 import { createVenueRoom, type Rooms } from "./rooms/registry.js";
 import { cohostPath, hostPath, type Room } from "./rooms/Room.js";
 
 export const bg = createBarGames({
   gameId: "thisorthat",
   defaultName: process.env.GAME_NAME || DEFAULT_GAME_NAME,
+  venueTtlMs: VENUE_TTL_MS,
 });
 
 /** True when running on a box. Guards anything box-only. */

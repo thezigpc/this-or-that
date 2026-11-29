@@ -1,13 +1,13 @@
 # This or That on a Bar Games box
 
 **Report for the Bar Games side.** Guide followed:
-`C:\CodeProjects\GameBroker\integration\README.md` (SDK 0.16.0, game kit 0.10.6).
+`C:\CodeProjects\GameBroker\integration\README.md` (SDK 0.25.0, game kit 0.10.6).
 
 | | |
 |---|---|
 | Manifest | [bargames.json](bargames.json): `id: "thisorthat"`, port 3012, SDK level 3, `routing.basePath: true` |
-| Image | `ghcr.io/thezigpc/thisorthat:0.2.2` (tag = `version`) |
-| SDK / kit | `vendor/bargames-sdk-0.16.0.tgz`, `vendor/bargames-gamekit-0.10.6.tgz` |
+| Image | `ghcr.io/thezigpc/thisorthat:0.3.0` (tag = `version`) |
+| SDK / kit | `vendor/bargames-sdk-0.25.0.tgz`, `vendor/bargames-gamekit-0.10.6.tgz` |
 | Level reached | **3** (branded, connected, controllable) |
 
 ## `npx bargames check`
@@ -40,7 +40,7 @@ Run against the mock box under `/thisorthat` (`mock-box . --base /thisorthat --p
 all checks passed
 ```
 
-`npx bargames validate .`: `✓ thisorthat@0.2.2 (sdk level 3)`, plus the expected "not pinned
+`npx bargames validate .`: `✓ thisorthat@0.3.0 (sdk level 3)`, plus the expected "not pinned
 by digest" warning.
 
 ## Events
@@ -134,6 +134,24 @@ corner during play. The venue's theme colors the chrome; the two sides keep thei
 - `/admin` (`routes.admin`): the kit's admin auth with `trusted: bg.isStaff`,
   `venuePassword: bg.checkVenuePassword`, `onBox: bg.connected`; `<BoxAdminLink>` at the top.
 
+## Stop at closing (0.3.0, SDK 0.24.0 business hours)
+
+An admin setting (`/admin` → Closing time), **off by default**: "Stop at closing" and "Keep going
+for N minutes after closing" (0-240). [server/src/hours.ts](server/src/hours.ts) asks
+`venueOpen(ctx.venue, now, { after: N })` every 30 s (and right after the setting is saved) on a
+box only. When the hours are known and the venue is closed:
+- Next (the host's button, auto-next and the box's `next_round`) goes to the final results
+  after the question already on screen, so `game_over`, `winner` and the results still go out;
+- Start, Play again and the box's `start` / `next_round` from the end screen are refused with
+  "The venue is closed."; the host's and the TV's end screens say so;
+- opening again brings Play again back.
+
+`known: false` (standalone, hours not set, an older box) changes nothing. No `openHoursOnly`:
+the venue already decides that per app on the box. No `members` declaration, so no
+`memberId` in results (players are anonymous names). Tests: `test/specs/06-closing.test.mjs`
+(hours not set, past closing, the grace minutes, the setting off, standalone). Checked on the
+mock box with `/__bargames/dev/hours?state=open|closed`.
+
 ## On-screen keyboard (kit 0.10.0, 0.2.1)
 
 `<OnScreenKeyboard />` is mounted once at the root of the one client app (landing, join, room,
@@ -189,7 +207,7 @@ behind the mock box under `/thisorthat` with no console errors and no failed req
 
 ## Tests
 
-`npm test`: 39 tests (node:test, a throwaway server per spec): pack parsing, the game flow
+`npm test`: 44 tests (node:test, a throwaway server per spec): pack parsing, the game flow
 (votes, the split's visibility, scoring, ties, streaks, skip, the round limit, auto-next),
 reconnects, live questions with pictures (and refused fake pictures), the admin (setup, packs,
 pictures, persistence, closing rooms), and the box (standalone, `create_room`, every command

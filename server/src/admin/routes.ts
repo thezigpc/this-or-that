@@ -6,6 +6,7 @@ import { deleteMedia, deletePack, listMedia, listPacks, saveMedia, savePack } fr
 import { ADMIN_CLOSE_REASON, listRooms, type Rooms } from "../rooms/registry.js";
 import { bg, clientIp, onBox } from "../bargames.js";
 import { getAdminSettings, updateAdminSettings } from "./settings.js";
+import { refreshHours } from "../hours.js";
 
 /**
  * The admin password (the kit's admin auth): ADMIN_PASSWORD, or a scrypt hash chosen once
@@ -80,6 +81,7 @@ export function adminRouter(rooms: Rooms): express.Router {
     try {
       const settings = await updateAdminSettings((req.body ?? {}) as Partial<AdminSettings>);
       rooms.sweepIdle();
+      await refreshHours(); // "Stop at closing" takes effect now
       res.json({ ok: true, settings });
     } catch (err) {
       res.status(400).json({ ok: false, error: err instanceof Error ? err.message : "Couldn't save." });

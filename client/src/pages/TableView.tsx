@@ -170,6 +170,7 @@ function TvOver({ view }: { view: RoomView }) {
     <div className="tv-over">
       <h1 className="tv-headline">{won ? won.title : "That's a wrap!"}</h1>
       {won?.note && <p className="tv-sub tv-tiebreak">{won.note}</p>}
+      {view.venueClosed && <p className="tv-sub">Closing time. Thanks for playing!</p>}
       {s.scoring && view.players.length > 0 ? (
         <div className="tv-final">
           <p className="tv-sub">Best at reading the room</p>
@@ -207,7 +208,7 @@ function TvControls({ view, act, onHostControls }: { view: RoomView; act: Act; o
       </div>
     )}
     <nav className="tv-controls">
-      {view.phase === "lobby" && (
+      {view.phase === "lobby" && !view.venueClosed && (
         <button className="btn btn-primary" onClick={() => act("start")}>
           Start
         </button>
@@ -225,14 +226,14 @@ function TvControls({ view, act, onHostControls }: { view: RoomView; act: Act; o
       {view.phase === "reveal" && (
         <>
           <button className="btn btn-primary" onClick={() => act("next")}>
-            Next question
+            {view.venueClosed ? "Finish" : "Next question"}
           </button>
           <button className="btn btn-ghost" onClick={() => act("endGame")}>
             End game
           </button>
         </>
       )}
-      {view.phase === "over" && (
+      {view.phase === "over" && !view.venueClosed && (
         <button className="btn btn-primary" onClick={() => act("start")}>
           Play again
         </button>
